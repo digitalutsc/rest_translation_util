@@ -47,7 +47,8 @@ class ReqeustEventSubscriber implements EventSubscriberInterface {
 
     // Only preload on json/api requests.
     if ($event->getRequest()->getRequestFormat() == 'json' && $event->getRequest()->getMethod() == 'PATCH') {
-      [, $language, $bundle, $path_part_3, $path_part_4] = explode('/', $event->getRequest()->getPathInfo());
+      // Short paths have fewer parts: pad them to avoid undefined keys.
+      [, $language, $bundle, $path_part_3, $path_part_4] = array_pad(explode('/', $event->getRequest()->getPathInfo()), 5, NULL);
 
       // Create translation only if POST request contains language param.
       if (!empty($language)) {
