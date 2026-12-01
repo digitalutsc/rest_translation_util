@@ -6,6 +6,7 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 
 /**
@@ -28,16 +29,26 @@ class ReqeustEventSubscriber implements EventSubscriberInterface {
   protected $loggerFactory;
 
   /**
+   * The language manager.
+   *
+   * @var \Drupal\Core\Language\LanguageManagerInterface
+   */
+  protected $languageManager;
+
+  /**
    * Constructs a new event subscriber object.
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
    *   The entity type manager.
    * @param \Drupal\Core\Logger\LoggerChannelFactoryInterface $loggerFactory
    *   The Drupal Logger Factory.
+   * @param \Drupal\Core\Language\LanguageManagerInterface $languageManager
+   *   The language manager.
    */
-  public function __construct(EntityTypeManagerInterface $entityTypeManager, LoggerChannelFactoryInterface $loggerFactory) {
+  public function __construct(EntityTypeManagerInterface $entityTypeManager, LoggerChannelFactoryInterface $loggerFactory, LanguageManagerInterface $languageManager) {
     $this->entityTypeManager = $entityTypeManager;
     $this->loggerFactory = $loggerFactory;
+    $this->languageManager = $languageManager;
   }
 
   /**
@@ -50,8 +61,10 @@ class ReqeustEventSubscriber implements EventSubscriberInterface {
       // Short paths have fewer parts: pad them to avoid undefined keys.
       [, $language, $bundle, $path_part_3, $path_part_4] = array_pad(explode('/', $event->getRequest()->getPathInfo()), 5, NULL);
 
-      // Create translation only if POST request contains language param.
-      if (!empty($language)) {
+      // Create translation only if POST request contains language param, and
+      // it is a language of the site that entities can be translated to.
+      $site_language = empty($language) ? NULL : $this->languageManager->getLanguage($language);
+      if ($site_language && !$site_language->isLocked()) {
 
         // Need to load node and taxonomy term differently.
         if ($bundle == "node") {
