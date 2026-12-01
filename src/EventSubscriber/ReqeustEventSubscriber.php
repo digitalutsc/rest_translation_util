@@ -56,8 +56,9 @@ class ReqeustEventSubscriber implements EventSubscriberInterface {
         // Need to load node and taxonomy term differently.
         if ($bundle == "node") {
           $nid = $path_part_3;
-          $node = $this->entityTypeManager->getStorage('node')->load($nid);
-          if (!$node->hasTranslation($language)) {
+          // A missing node is left to the REST resource (a 404).
+          $node = empty($nid) ? NULL : $this->entityTypeManager->getStorage('node')->load($nid);
+          if ($node && !$node->hasTranslation($language)) {
             $this->loggerFactory->get('rest_translation_util')->debug(
               "Node with ID @id has no '@lang' translation: create it!", [
                 '@id' => $nid,
@@ -68,8 +69,8 @@ class ReqeustEventSubscriber implements EventSubscriberInterface {
         }
         elseif ($bundle == "taxonomy") {
           $tid = $path_part_4;
-          $term = $this->entityTypeManager->getStorage('taxonomy_term')->load($tid);
-          if (!$term->hasTranslation($language)) {
+          $term = empty($tid) ? NULL : $this->entityTypeManager->getStorage('taxonomy_term')->load($tid);
+          if ($term && !$term->hasTranslation($language)) {
             $this->loggerFactory->get('rest_translation_util')->debug(
               "Term with ID @id has no '@lang' translation: create it!", [
                 '@id' => $tid,
