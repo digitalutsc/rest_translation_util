@@ -1,6 +1,6 @@
 services:
   rest_translation_util.translationsubscriber:
     class: Drupal\rest_translation_util\EventSubscriber\ReqeustEventSubscriber
-    arguments: ['@entity_type.manager', '@logger.factory', '@language_manager']
+    arguments: ['@entity_type.manager', '@logger.factory', '@language_manager', '@current_user']
     tags:
       - { name: 'event_subscriber' }
